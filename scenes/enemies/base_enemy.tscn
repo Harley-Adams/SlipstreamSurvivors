@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3 uid="uid://enemy001"]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_base.gd" id="1"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_enemy"]
+radius = 14.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_enemy_hitbox"]
+radius = 16.0
+
+[node name="BaseEnemy" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 6
+script = ExtResource("1")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_enemy")
+
+[node name="Sprite" type="Polygon2D" parent="."]
+color = Color(0.9, 0.2, 0.2, 1)
+polygon = PackedVector2Array(-12, -12, 12, -12, 12, 12, -12, 12)
