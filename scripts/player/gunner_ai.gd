@@ -71,7 +71,7 @@ func _find_target() -> void:
 
 func _rotate_turret(delta: float) -> void:
 	if current_target and is_instance_valid(current_target):
-		var target_angle: float = global_position.angle_to_point(current_target.global_position) - PI / 2.0
+		var target_angle: float = global_position.angle_to_point(current_target.global_position) + PI / 2.0
 		# Convert to local rotation relative to parent vehicle
 		var parent_node: Node2D = get_parent() as Node2D
 		var local_target: float = target_angle - parent_node.global_rotation
@@ -90,7 +90,7 @@ func _handle_shooting(delta: float) -> void:
 		return
 
 	# Check if turret is aimed close enough
-	var target_angle: float = global_position.angle_to_point(current_target.global_position) - PI / 2.0
+	var target_angle: float = global_position.angle_to_point(current_target.global_position) + PI / 2.0
 	var parent_node: Node2D = get_parent() as Node2D
 	var local_target: float = target_angle - parent_node.global_rotation
 	var angle_diff: float = abs(angle_difference(turret_sprite.rotation, local_target))
@@ -110,8 +110,7 @@ func _fire() -> void:
 	var effective_damage: float = bullet_damage + UpgradeManager.get_stat_bonus("bullet_damage")
 	var effective_count: int = bullet_count + int(UpgradeManager.get_stat_bonus("bullet_count"))
 
-	var parent_node: Node2D = get_parent() as Node2D
-	var base_direction: Vector2 = Vector2.UP.rotated(turret_sprite.global_rotation + parent_node.global_rotation)
+	var base_direction: Vector2 = Vector2.UP.rotated(turret_sprite.global_rotation)
 
 	# Get the projectiles container in the game scene
 	var projectiles_container: Node = get_tree().get_first_node_in_group("projectiles_container")
