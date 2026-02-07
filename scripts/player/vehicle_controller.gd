@@ -115,10 +115,16 @@ func _on_enemy_contact(body: Node2D) -> void:
 		var damage: float = body.get_contact_damage()
 		GameManager.take_damage(damage)
 		SFXManager.play("player_hit", -6.0)
+		VFXManager.screen_shake(0.4)
+		VFXManager.spawn_damage_number(damage, global_position, Color(1.0, 0.3, 0.3), true)
+		# Red flash on vehicle
+		modulate = Color(2.0, 0.5, 0.5)
+		var hit_tween: Tween = create_tween()
+		hit_tween.tween_property(self, "modulate", Color.WHITE, 0.2)
 		_damage_cooldown_timer = contact_damage_cooldown
-		# Knockback: push vehicle away from enemy slightly
+		# Knockback: push vehicle away from enemy
 		var knockback_dir: Vector2 = (global_position - body.global_position).normalized()
-		velocity += knockback_dir * 100.0
+		velocity += knockback_dir * 150.0
 
 
 func get_effective_stat(stat_name: String, base_value: float) -> float:

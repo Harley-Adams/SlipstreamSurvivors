@@ -105,6 +105,10 @@ func _shoot_at_player(direction: Vector2) -> void:
 func take_damage(amount: float) -> void:
 	hp -= amount
 	_flash_damage()
+
+	# Floating damage number
+	VFXManager.spawn_damage_number(amount, global_position, Color(1.0, 0.9, 0.3))
+
 	if hp <= 0:
 		die()
 	else:
@@ -116,11 +120,23 @@ func take_damage(amount: float) -> void:
 
 func _flash_damage() -> void:
 	modulate = Color(10, 10, 10, 1)
+	scale = Vector2(1.2, 0.8)  # Squash on hit
 	var tween: Tween = create_tween()
-	tween.tween_property(self , "modulate", Color.WHITE, 0.1)
+	tween.set_parallel(true)
+	tween.tween_property(self, "modulate", Color.WHITE, 0.12)
+	tween.tween_property(self, "scale", Vector2(1.0, 1.0), 0.15).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_ELASTIC)
 
 
 func die() -> void:
+	# Death explosion particles
+	var size_mult: float = 1.0
+	if enemy_type == EnemyType.TANK:
+		size_mult = 1.8
+	elif enemy_type == EnemyType.SWARM:
+		size_mult = 0.5
+	VFXManager.spawn_death_effect(global_position, enemy_color, size_mult)
+	VFXManager.screen_shake(0.15 * size_mult)
+
 	GameManager.register_kill(global_position, xp_value)
 	# Spawn XP gem(s)
 	var gem_count: int = 1

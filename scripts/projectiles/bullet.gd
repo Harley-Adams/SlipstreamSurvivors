@@ -43,6 +43,9 @@ func _on_body_entered(body: Node2D) -> void:
 		body.take_damage(damage)
 		_hit_enemies.append(body)
 
+		# Bullet impact shake (tiny)
+		VFXManager.screen_shake(0.05)
+
 		if pierce_remaining <= 0:
 			queue_free()
 		else:

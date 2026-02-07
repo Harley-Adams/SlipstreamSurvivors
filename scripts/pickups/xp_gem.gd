@@ -58,6 +58,7 @@ func _collect() -> void:
 	var xp_multiplier: float = 1.0 + UpgradeManager.get_stat_bonus("xp_multiplier")
 	var bonus_xp: int = int(UpgradeManager.get_stat_bonus("gem_bonus_xp"))
 	var effective_xp: int = int(ceil((xp_value + bonus_xp) * xp_multiplier))
+	VFXManager.spawn_xp_pop(effective_xp, global_position)
 	GameManager.add_xp(effective_xp)
 	queue_free()
 

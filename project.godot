@@ -19,6 +19,7 @@ config/features=PackedStringArray("4.6", "GL Compatibility")
 GameManager="*res://scripts/autoload/game_manager.gd"
 UpgradeManager="*res://scripts/autoload/upgrade_manager.gd"
 SFXManager="*res://scripts/autoload/sfx_manager.gd"
+VFXManager="*res://scripts/autoload/vfx_manager.gd"
 
 [display]
 
