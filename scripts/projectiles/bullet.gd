@@ -6,7 +6,7 @@ var direction: Vector2 = Vector2.UP
 var speed: float = 800.0
 var damage: float = 10.0
 var lifetime: float = 2.0
-var pierce_remaining: int = 0  # 0 = destroy on first hit
+var pierce_remaining: int = 0 # 0 = destroy on first hit
 var _age: float = 0.0
 var _hit_enemies: Array[Node2D] = []
 

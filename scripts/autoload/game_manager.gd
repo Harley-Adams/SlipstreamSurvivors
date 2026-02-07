@@ -12,7 +12,7 @@ signal level_up(new_level: int)
 signal player_died
 
 # --- Run configuration ---
-@export var run_duration_seconds: float = 600.0  # 10 minutes, configurable
+@export var run_duration_seconds: float = 600.0 # 10 minutes, configurable
 
 # --- Run state ---
 var is_running: bool = false
@@ -31,10 +31,10 @@ var base_xp_per_level: float = 20.0
 var xp_growth_rate: float = 1.2
 
 # --- Difficulty scaling ---
-var difficulty_interval: float = 30.0  # seconds between difficulty ticks
+var difficulty_interval: float = 30.0 # seconds between difficulty ticks
 
 # --- Player references (multiplayer-aware: keyed by player_id) ---
-var players: Dictionary = {}  # player_id -> { vehicle: Node, stats: {} }
+var players: Dictionary = {} # player_id -> { vehicle: Node, stats: {} }
 
 
 func _ready() -> void:
@@ -132,7 +132,7 @@ func get_run_time_formatted() -> String:
 func take_damage(amount: float) -> void:
 	# Apply damage reduction from upgrades
 	var reduction: float = UpgradeManager.get_stat_bonus("damage_reduction")
-	reduction = clamp(reduction, 0.0, 0.8)  # Cap at 80% reduction
+	reduction = clamp(reduction, 0.0, 0.8) # Cap at 80% reduction
 	var effective_damage: float = amount * (1.0 - reduction)
 	player_hp -= effective_damage
 	if player_hp <= 0:

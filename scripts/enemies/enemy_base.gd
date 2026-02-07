@@ -3,7 +3,7 @@ extends CharacterBody2D
 ## EnemyBase - Base enemy that moves toward the player and damages on contact.
 ## Subclassed by specific enemy types or configured via exported vars.
 
-enum EnemyType { SHAMBLER, RUNNER, TANK, SPITTER, SWARM }
+enum EnemyType {SHAMBLER, RUNNER, TANK, SPITTER, SWARM}
 
 @export var enemy_type: EnemyType = EnemyType.SHAMBLER
 @export var move_speed: float = 80.0
@@ -75,7 +75,7 @@ func _spitter_behavior(delta: float) -> void:
 	if dist > preferred_distance + 30.0:
 		velocity = direction * move_speed + _knockback_velocity
 	elif dist < preferred_distance - 30.0:
-		velocity = -direction * move_speed * 0.6 + _knockback_velocity
+		velocity = - direction * move_speed * 0.6 + _knockback_velocity
 	else:
 		# Strafe slightly
 		var strafe: Vector2 = direction.rotated(PI / 2.0) * move_speed * 0.3
@@ -117,7 +117,7 @@ func take_damage(amount: float) -> void:
 func _flash_damage() -> void:
 	modulate = Color(10, 10, 10, 1)
 	var tween: Tween = create_tween()
-	tween.tween_property(self, "modulate", Color.WHITE, 0.1)
+	tween.tween_property(self , "modulate", Color.WHITE, 0.1)
 
 
 func die() -> void:
@@ -141,9 +141,9 @@ func die() -> void:
 			gem.xp_value = gem_xp
 			# Color gems based on value
 			if gem_xp >= 8:
-				gem.gem_color = Color(1.0, 0.85, 0.1)  # Gold
+				gem.gem_color = Color(1.0, 0.85, 0.1) # Gold
 			elif gem_xp >= 4:
-				gem.gem_color = Color(0.3, 1.0, 0.4)  # Green
+				gem.gem_color = Color(0.3, 1.0, 0.4) # Green
 			# else default cyan
 			pickups_container.add_child(gem)
 	queue_free()

@@ -4,7 +4,7 @@ extends Node
 ## Uses AudioStreamPlayer nodes with generated waveforms for:
 ## shooting, enemy_death, xp_pickup, level_up, engine_hum, player_hit
 
-var _players: Dictionary = {}  # name -> AudioStreamPlayer
+var _players: Dictionary = {} # name -> AudioStreamPlayer
 
 # Prebuilt AudioStreamWAV samples (generated on _ready)
 var _samples: Dictionary = {}
@@ -83,7 +83,7 @@ func _make_tone(duration: float, freq: float, volume: float) -> AudioStreamWAV:
 
 	for i in range(num_samples):
 		var t: float = float(i) / float(sample_rate)
-		var envelope: float = 1.0 - (float(i) / float(num_samples))  # Linear fade out
+		var envelope: float = 1.0 - (float(i) / float(num_samples)) # Linear fade out
 		var sample_val: float = sin(t * freq * TAU) * volume * envelope
 		data[i] = int(clamp((sample_val + 1.0) * 0.5 * 255.0, 0, 255))
 
@@ -105,7 +105,7 @@ func _make_rising_tone(duration: float, freq_start: float, freq_end: float, volu
 		var t: float = float(i) / float(sample_rate)
 		var progress: float = float(i) / float(num_samples)
 		var freq: float = lerp(freq_start, freq_end, progress)
-		var envelope: float = 1.0 - progress * 0.3  # Slight fade
+		var envelope: float = 1.0 - progress * 0.3 # Slight fade
 		var sample_val: float = sin(t * freq * TAU) * volume * envelope
 		data[i] = int(clamp((sample_val + 1.0) * 0.5 * 255.0, 0, 255))
 

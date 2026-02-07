@@ -43,7 +43,7 @@ func _init_upgrade_pool() -> void:
 			"description": "Shoot 15% faster",
 			"category": "weapon",
 			"max_level": 5,
-			"stat_modifiers": {"shoot_interval": -0.04},
+			"stat_modifiers": {"shoot_interval": - 0.04},
 			"weight": 1.0,
 		},
 		{
@@ -107,7 +107,7 @@ func _init_upgrade_pool() -> void:
 			"description": "Tighter aim tolerance",
 			"category": "gunner",
 			"max_level": 3,
-			"stat_modifiers": {"accuracy_bonus": -0.03},
+			"stat_modifiers": {"accuracy_bonus": - 0.03},
 			"weight": 0.7,
 		},
 		# === VEHICLE (blue) ===

@@ -5,14 +5,14 @@ extends Node2D
 @export_group("Targeting")
 @export var gunner_range: float = 300.0
 @export var turret_rotation_speed: float = 5.0
-@export var accuracy_threshold: float = 0.15  # radians
+@export var accuracy_threshold: float = 0.15 # radians
 
 @export_group("Firing")
 @export var shoot_interval: float = 0.3
 @export var bullet_speed: float = 800.0
 @export var bullet_damage: float = 10.0
 @export var bullet_count: int = 1
-@export var spread_angle: float = 0.08  # radians per extra bullet
+@export var spread_angle: float = 0.08 # radians per extra bullet
 
 # --- Runtime ---
 var current_target: Node2D = null
@@ -101,7 +101,7 @@ func _handle_shooting(delta: float) -> void:
 	_fire()
 
 	var effective_interval: float = shoot_interval + UpgradeManager.get_stat_bonus("shoot_interval")
-	effective_interval = max(effective_interval, 0.05)  # Floor to prevent insane fire rate
+	effective_interval = max(effective_interval, 0.05) # Floor to prevent insane fire rate
 	_shoot_timer = effective_interval
 
 

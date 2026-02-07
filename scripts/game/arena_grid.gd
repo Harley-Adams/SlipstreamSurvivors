@@ -10,13 +10,13 @@ extends Node2D
 
 func _draw() -> void:
 	# Vertical lines
-	var x: float = -arena_extent
+	var x: float = - arena_extent
 	while x <= arena_extent:
 		draw_line(Vector2(x, -arena_extent), Vector2(x, arena_extent), grid_color, grid_width)
 		x += grid_size
 
 	# Horizontal lines
-	var y: float = -arena_extent
+	var y: float = - arena_extent
 	while y <= arena_extent:
 		draw_line(Vector2(-arena_extent, y), Vector2(arena_extent, y), grid_color, grid_width)
 		y += grid_size

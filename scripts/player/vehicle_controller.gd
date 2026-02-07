@@ -12,7 +12,7 @@ extends CharacterBody2D
 @export var brake_force: float = 800.0
 @export var friction: float = 200.0
 @export var turn_speed: float = 3.0
-@export var drift_factor: float = 0.15  # 0 = full grip, 1 = full ice
+@export var drift_factor: float = 0.15 # 0 = full grip, 1 = full ice
 
 @export_group("Combat")
 @export var max_hp: float = 100.0

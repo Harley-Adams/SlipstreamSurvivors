@@ -16,7 +16,7 @@ var _bob_offset: float = 0.0
 
 func _ready() -> void:
 	add_to_group("pickups")
-	_bob_offset = randf() * TAU  # Random start phase for bobbing
+	_bob_offset = randf() * TAU # Random start phase for bobbing
 
 	# Apply gem color
 	var sprite_node: Polygon2D = get_node_or_null("Sprite") as Polygon2D

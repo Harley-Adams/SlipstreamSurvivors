@@ -27,10 +27,10 @@ var _enemy_scenes: Dictionary = {
 # { type: { "min_difficulty": X, "weight": Y, "hp_scale": Z, "speed_scale": W } }
 var _type_config: Array[Dictionary] = [
 	{"type": "shambler", "min_difficulty": 1, "weight": 10, "hp_scale": 5.0, "speed_scale": 3.0},
-	{"type": "runner",   "min_difficulty": 2, "weight": 6,  "hp_scale": 2.0, "speed_scale": 5.0},
-	{"type": "swarm",    "min_difficulty": 3, "weight": 8,  "hp_scale": 1.0, "speed_scale": 3.0},
-	{"type": "spitter",  "min_difficulty": 4, "weight": 4,  "hp_scale": 3.0, "speed_scale": 2.0},
-	{"type": "tank",     "min_difficulty": 5, "weight": 3,  "hp_scale": 8.0, "speed_scale": 1.0},
+	{"type": "runner", "min_difficulty": 2, "weight": 6, "hp_scale": 2.0, "speed_scale": 5.0},
+	{"type": "swarm", "min_difficulty": 3, "weight": 8, "hp_scale": 1.0, "speed_scale": 3.0},
+	{"type": "spitter", "min_difficulty": 4, "weight": 4, "hp_scale": 3.0, "speed_scale": 2.0},
+	{"type": "tank", "min_difficulty": 5, "weight": 3, "hp_scale": 8.0, "speed_scale": 1.0},
 ]
 
 
