@@ -6,7 +6,7 @@ extends Camera2D
 @export var decay_rate: float = 5.0
 @export var max_offset: Vector2 = Vector2(12, 8)
 
-var _trauma: float = 0.0  # 0 to 1
+var _trauma: float = 0.0 # 0 to 1
 var _shake_seed: float = 0.0
 
 
@@ -28,7 +28,7 @@ func shake(amount: float = 0.3) -> void:
 
 
 func _apply_shake() -> void:
-	var shake_intensity: float = _trauma * _trauma  # Quadratic for nice falloff
+	var shake_intensity: float = _trauma * _trauma # Quadratic for nice falloff
 	_shake_seed += 1.0
 	var offset_x: float = max_offset.x * shake_intensity * _noise(_shake_seed)
 	var offset_y: float = max_offset.y * shake_intensity * _noise(_shake_seed + 100.0)

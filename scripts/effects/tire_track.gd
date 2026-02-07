@@ -2,13 +2,13 @@ extends Node2D
 
 ## TireTrack - Leaves fading tire marks behind the vehicle when drifting.
 
-@export var track_interval: float = 0.03  # Seconds between track marks
+@export var track_interval: float = 0.03 # Seconds between track marks
 @export var track_lifetime: float = 2.0
 @export var track_color: Color = Color(0.1, 0.12, 0.08, 0.3)
-@export var min_drift_threshold: float = 0.3  # Min lateral velocity ratio to leave marks
+@export var min_drift_threshold: float = 0.3 # Min lateral velocity ratio to leave marks
 
 var _timer: float = 0.0
-var _marks: Array[Dictionary] = []  # { pos, rot, age }
+var _marks: Array[Dictionary] = [] # { pos, rot, age }
 
 
 func _process(delta: float) -> void:

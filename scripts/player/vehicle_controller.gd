@@ -120,7 +120,7 @@ func _on_enemy_contact(body: Node2D) -> void:
 		# Red flash on vehicle
 		modulate = Color(2.0, 0.5, 0.5)
 		var hit_tween: Tween = create_tween()
-		hit_tween.tween_property(self, "modulate", Color.WHITE, 0.2)
+		hit_tween.tween_property(self , "modulate", Color.WHITE, 0.2)
 		_damage_cooldown_timer = contact_damage_cooldown
 		# Knockback: push vehicle away from enemy
 		var knockback_dir: Vector2 = (global_position - body.global_position).normalized()

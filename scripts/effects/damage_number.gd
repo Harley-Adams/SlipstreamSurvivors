@@ -28,7 +28,7 @@ func _process(delta: float) -> void:
 		return
 
 	global_position += _velocity * delta
-	_velocity.y += 60.0 * delta  # Slight gravity
+	_velocity.y += 60.0 * delta # Slight gravity
 	_velocity.x *= 0.95
 
 	queue_redraw()
@@ -37,7 +37,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var progress: float = _age / _lifetime
 	var alpha: float = 1.0 - progress
-	var scale_pop: float = 1.0 + (1.0 - progress) * 0.3  # Start bigger
+	var scale_pop: float = 1.0 + (1.0 - progress) * 0.3 # Start bigger
 
 	var c: Color = text_color
 	c.a = alpha

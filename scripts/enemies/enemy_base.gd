@@ -120,11 +120,11 @@ func take_damage(amount: float) -> void:
 
 func _flash_damage() -> void:
 	modulate = Color(10, 10, 10, 1)
-	scale = Vector2(1.2, 0.8)  # Squash on hit
+	scale = Vector2(1.2, 0.8) # Squash on hit
 	var tween: Tween = create_tween()
 	tween.set_parallel(true)
-	tween.tween_property(self, "modulate", Color.WHITE, 0.12)
-	tween.tween_property(self, "scale", Vector2(1.0, 1.0), 0.15).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_ELASTIC)
+	tween.tween_property(self , "modulate", Color.WHITE, 0.12)
+	tween.tween_property(self , "scale", Vector2(1.0, 1.0), 0.15).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_ELASTIC)
 
 
 func die() -> void:

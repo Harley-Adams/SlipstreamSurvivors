@@ -36,7 +36,7 @@ func _process(delta: float) -> void:
 	var progress: float = _age / _lifetime
 	for p in _particles:
 		p["pos"] += p["vel"] * delta
-		p["vel"] *= 0.92  # Drag
+		p["vel"] *= 0.92 # Drag
 		p["alpha"] = 1.0 - progress
 		p["size"] = p["size"] * (1.0 - progress * 0.5)
 
