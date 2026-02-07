@@ -1,0 +1,24 @@
+[gd_scene load_steps=3 format=3 uid="uid://enemy_runner001"]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_base.gd" id="1"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_runner"]
+radius = 10.0
+
+[node name="Runner" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 6
+script = ExtResource("1")
+enemy_type = 1
+move_speed = 160.0
+max_hp = 8.0
+contact_damage = 15.0
+xp_value = 2
+enemy_color = Color(1.0, 0.6, 0.1, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_runner")
+
+[node name="Sprite" type="Polygon2D" parent="."]
+color = Color(1.0, 0.6, 0.1, 1)
+polygon = PackedVector2Array(0, -12, 8, 8, -8, 8)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://game001"]
+[gd_scene load_steps=9 format=3 uid="uid://game001"]
 
 [ext_resource type="Script" path="res://scripts/game/game.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/enemies/enemy_spawner.gd" id="2"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://hud001" path="res://scenes/game/hud.tscn" id="4"]
 [ext_resource type="PackedScene" uid="uid://levelup001" path="res://scenes/ui/level_up_screen.tscn" id="5"]
 [ext_resource type="PackedScene" uid="uid://gameover001" path="res://scenes/ui/game_over_screen.tscn" id="6"]
+[ext_resource type="Script" path="res://scripts/game/arena_grid.gd" id="7"]
 
 [sub_resource type="RectangleShape2D" id="RectShape_wall_top"]
 size = Vector2(3040, 40)
@@ -24,6 +25,7 @@ offset_bottom = 1500.0
 color = Color(0.15, 0.18, 0.12, 1)
 
 [node name="ArenaGrid" type="Node2D" parent="."]
+script = ExtResource("7")
 
 [node name="Arena" type="Node2D" parent="."]
 

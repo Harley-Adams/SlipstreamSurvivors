@@ -47,6 +47,11 @@ func _process(delta: float) -> void:
 
 	run_time += delta
 
+	# HP regeneration from upgrades
+	var regen: float = UpgradeManager.get_stat_bonus("hp_regen")
+	if regen > 0 and player_hp > 0 and player_hp < player_max_hp:
+		heal(regen * delta)
+
 	# Update difficulty tier
 	var new_difficulty: float = 1.0 + floor(run_time / difficulty_interval)
 	if new_difficulty != difficulty:
@@ -125,7 +130,11 @@ func get_run_time_formatted() -> String:
 
 
 func take_damage(amount: float) -> void:
-	player_hp -= amount
+	# Apply damage reduction from upgrades
+	var reduction: float = UpgradeManager.get_stat_bonus("damage_reduction")
+	reduction = clamp(reduction, 0.0, 0.8)  # Cap at 80% reduction
+	var effective_damage: float = amount * (1.0 - reduction)
+	player_hp -= effective_damage
 	if player_hp <= 0:
 		player_hp = 0
 		player_died.emit()

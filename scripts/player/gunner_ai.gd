@@ -106,6 +106,7 @@ func _handle_shooting(delta: float) -> void:
 
 
 func _fire() -> void:
+	SFXManager.play_overlap("shoot", -14.0)
 	var effective_damage: float = bullet_damage + UpgradeManager.get_stat_bonus("bullet_damage")
 	var effective_count: int = bullet_count + int(UpgradeManager.get_stat_bonus("bullet_count"))
 

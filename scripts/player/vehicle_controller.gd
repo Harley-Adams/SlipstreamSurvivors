@@ -59,7 +59,8 @@ func _handle_movement(delta: float) -> void:
 
 	# Steering: only rotate when moving
 	if abs(current_speed) > 10.0:
-		var turn_amount: float = steer * turn_speed * delta
+		var effective_turn_speed: float = turn_speed + UpgradeManager.get_stat_bonus("turn_speed")
+		var turn_amount: float = steer * effective_turn_speed * delta
 		# Reduce turning at very low speeds, increase slightly when fast
 		var speed_factor: float = clamp(current_speed / (max_speed * 0.5), 0.3, 1.0)
 		rotation += turn_amount * speed_factor
@@ -113,6 +114,7 @@ func _on_enemy_contact(body: Node2D) -> void:
 	if body.has_method("get_contact_damage"):
 		var damage: float = body.get_contact_damage()
 		GameManager.take_damage(damage)
+		SFXManager.play("player_hit", -6.0)
 		_damage_cooldown_timer = contact_damage_cooldown
 		# Knockback: push vehicle away from enemy slightly
 		var knockback_dir: Vector2 = (global_position - body.global_position).normalized()

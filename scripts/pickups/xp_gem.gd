@@ -5,6 +5,7 @@ extends Area2D
 @export var xp_value: int = 3
 @export var magnet_speed: float = 400.0
 @export var base_float_speed: float = 30.0
+@export var gem_color: Color = Color(0.2, 0.8, 1.0, 1)
 
 var _being_magnetized: bool = false
 var _target: Node2D = null
@@ -16,6 +17,17 @@ var _bob_offset: float = 0.0
 func _ready() -> void:
 	add_to_group("pickups")
 	_bob_offset = randf() * TAU  # Random start phase for bobbing
+
+	# Apply gem color
+	var sprite_node: Polygon2D = get_node_or_null("Sprite") as Polygon2D
+	if sprite_node:
+		sprite_node.color = gem_color
+
+	# Scale gem size based on value
+	if xp_value >= 8:
+		scale = Vector2(1.5, 1.5)
+	elif xp_value >= 4:
+		scale = Vector2(1.2, 1.2)
 
 
 func _process(delta: float) -> void:
@@ -44,7 +56,8 @@ func start_magnet(target: Node2D) -> void:
 
 func _collect() -> void:
 	var xp_multiplier: float = 1.0 + UpgradeManager.get_stat_bonus("xp_multiplier")
-	var effective_xp: int = int(ceil(xp_value * xp_multiplier))
+	var bonus_xp: int = int(UpgradeManager.get_stat_bonus("gem_bonus_xp"))
+	var effective_xp: int = int(ceil((xp_value + bonus_xp) * xp_multiplier))
 	GameManager.add_xp(effective_xp)
 	queue_free()
 

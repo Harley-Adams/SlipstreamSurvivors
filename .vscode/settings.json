@@ -1,5 +1,7 @@
 {
   "chat.tools.terminal.autoApprove": {
     "godot": true
-  }
+  },
+  "godotTools.editorPath.godot4": "/opt/homebrew/bin/godot",
+  "godotTools.gdscript_lsp_server_port": 6005
 }
