@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://game001"]
+[gd_scene load_steps=10 format=3 uid="uid://game001"]
 
 [ext_resource type="Script" path="res://scripts/game/game.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/enemies/enemy_spawner.gd" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://levelup001" path="res://scenes/ui/level_up_screen.tscn" id="5"]
 [ext_resource type="PackedScene" uid="uid://gameover001" path="res://scenes/ui/game_over_screen.tscn" id="6"]
 [ext_resource type="Script" path="res://scripts/game/arena_grid.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/game/arena_decorator.gd" id="8"]
 
 [sub_resource type="RectangleShape2D" id="RectShape_wall_top"]
 size = Vector2(3040, 40)
@@ -18,14 +19,19 @@ size = Vector2(40, 3040)
 script = ExtResource("1")
 
 [node name="Background" type="ColorRect" parent="."]
-offset_left = -1500.0
-offset_top = -1500.0
-offset_right = 1500.0
-offset_bottom = 1500.0
-color = Color(0.15, 0.18, 0.12, 1)
+z_index = -100
+offset_left = -1540.0
+offset_top = -1540.0
+offset_right = 1540.0
+offset_bottom = 1540.0
+color = Color(0.82, 0.72, 0.50, 1)
 
 [node name="ArenaGrid" type="Node2D" parent="."]
+z_index = -50
 script = ExtResource("7")
+
+[node name="ArenaDecorator" type="Node2D" parent="."]
+script = ExtResource("8")
 
 [node name="Arena" type="Node2D" parent="."]
 
@@ -48,34 +54,6 @@ shape = SubResource("RectShape_wall_side")
 [node name="WallRight" type="CollisionShape2D" parent="Arena/Walls"]
 position = Vector2(1520, 0)
 shape = SubResource("RectShape_wall_side")
-
-[node name="WallVisualTop" type="ColorRect" parent="Arena"]
-offset_left = -1540.0
-offset_top = -1540.0
-offset_right = 1540.0
-offset_bottom = -1500.0
-color = Color(0.4, 0.3, 0.2, 1)
-
-[node name="WallVisualBottom" type="ColorRect" parent="Arena"]
-offset_left = -1540.0
-offset_top = 1500.0
-offset_right = 1540.0
-offset_bottom = 1540.0
-color = Color(0.4, 0.3, 0.2, 1)
-
-[node name="WallVisualLeft" type="ColorRect" parent="Arena"]
-offset_left = -1540.0
-offset_top = -1540.0
-offset_right = -1500.0
-offset_bottom = 1540.0
-color = Color(0.4, 0.3, 0.2, 1)
-
-[node name="WallVisualRight" type="ColorRect" parent="Arena"]
-offset_left = 1500.0
-offset_top = -1540.0
-offset_right = 1540.0
-offset_bottom = 1540.0
-color = Color(0.4, 0.3, 0.2, 1)
 
 [node name="YSortRoot" type="Node2D" parent="."]
 y_sort_enabled = true

@@ -1,11 +1,17 @@
 extends Node2D
 
 ## ArenaGrid - Draws a subtle grid pattern on the arena floor for visual movement feedback.
+## Color can be set by arena theme at runtime via set_theme_color().
 
 @export var grid_size: float = 100.0
 @export var arena_extent: float = 1500.0
 @export var grid_color: Color = Color(0.2, 0.23, 0.17, 0.4)
 @export var grid_width: float = 1.0
+
+
+func set_theme_color(color: Color) -> void:
+	grid_color = color
+	queue_redraw()
 
 
 func _draw() -> void:
