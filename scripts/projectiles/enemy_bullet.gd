@@ -1,29 +1,40 @@
-extends Area2D
+extends Area3D
 
-## EnemyBullet - Projectile fired by Spitter enemies. Damages the player.
+## EnemyBullet - Enemy projectile moving on XZ plane in 3D.
 
-var direction: Vector2 = Vector2.UP
-var speed: float = 300.0
-var damage: float = 8.0
-var lifetime: float = 3.0
-var _age: float = 0.0
+var _direction: Vector3 = Vector3.ZERO
+var _speed: float = 300.0
+var _damage: float = 8.0
+var _lifetime: float = 3.0
 
 
-func setup(dir: Vector2, spd: float, dmg: float) -> void:
-	direction = dir.normalized()
-	speed = spd
-	damage = dmg
-	rotation = direction.angle() + PI / 2.0
+func _ready() -> void:
+	body_entered.connect(_on_body_entered)
+
+
+func setup(direction: Vector3, speed: float, damage: float) -> void:
+	_direction = direction.normalized()
+	_direction.y = 0
+	_speed = speed
+	_damage = damage
 
 
 func _physics_process(delta: float) -> void:
-	position += direction * speed * delta
-	_age += delta
-	if _age >= lifetime:
+	position += _direction * _speed * delta
+	position.y = 0
+
+	_lifetime -= delta
+	if _lifetime <= 0:
+		queue_free()
+
+	if abs(position.x) > 1600 or abs(position.z) > 1600:
 		queue_free()
 
 
-func _on_body_entered(body: Node2D) -> void:
+func _on_body_entered(body: Node) -> void:
 	if body.is_in_group("player_vehicle"):
-		GameManager.take_damage(damage)
+		GameManager.take_damage(_damage)
+		SFXManager.play("player_hit", -6.0)
+		VFXManager.screen_shake(0.25)
+		VFXManager.spawn_damage_number(_damage, body.global_position + Vector3(0, 15, 0), Color(1.0, 0.3, 0.3), true)
 		queue_free()

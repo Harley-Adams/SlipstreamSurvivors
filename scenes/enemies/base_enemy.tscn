@@ -1,16 +1,21 @@
-[gd_scene load_steps=3 format=3 uid="uid://enemy001"]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/enemy_base.gd" id="1"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_enemy"]
-radius = 14.0
+[sub_resource type="StandardMaterial3D" id="mat_enemy"]
+shading_mode = 0
+albedo_color = Color(0.9, 0.2, 0.2, 1)
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_enemy_hitbox"]
-radius = 16.0
+[sub_resource type="BoxMesh" id="mesh_enemy"]
+size = Vector3(24, 18, 24)
+material = SubResource("mat_enemy")
 
-[node name="Shambler" type="CharacterBody2D"]
+[sub_resource type="BoxShape3D" id="shape_enemy"]
+size = Vector3(24, 18, 24)
+
+[node name="BaseEnemy" type="CharacterBody3D" groups=["enemies"]]
 collision_layer = 2
-collision_mask = 6
+collision_mask = 5
 script = ExtResource("1")
 enemy_type = 0
 move_speed = 80.0
@@ -19,9 +24,10 @@ contact_damage = 10.0
 xp_value = 3
 enemy_color = Color(0.9, 0.2, 0.2, 1)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-shape = SubResource("CircleShape2D_enemy")
+[node name="EnemyMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 0)
+mesh = SubResource("mesh_enemy")
 
-[node name="Sprite" type="Polygon2D" parent="."]
-color = Color(0.9, 0.2, 0.2, 1)
-polygon = PackedVector2Array(-12, -12, 12, -12, 12, 12, -12, 12)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 0)
+shape = SubResource("shape_enemy")

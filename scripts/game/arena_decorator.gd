@@ -1,196 +1,293 @@
-extends Node2D
+extends Node3D
 
-## ArenaDecorator - Builds the entire themed arena: ground patches, track paths,
-## obstacles, decorations, and curb-striped walls. All drawn procedurally.
+## ArenaDecorator - Builds 3D arena decorations: roads, obstacles, decorations, curbs.
 
-var theme: ArenaTheme = null
-var arena_extent: float = 1500.0
-
-# References set after building
-var _obstacles_container: Node2D = null
-var _decorations_container: Node2D = null
-
-# Billboard texts inspired by retro racing
-const BILLBOARD_TEXTS: Array = [
-	"COLD COLA", "SUPER FUEL", "ROUTE 66", "TURBO OIL",
-	"NITRO TIRES", "FAST FOOD", "REV COLA", "PIT STOP",
-]
-
-# Obstacle script preload
-var _obstacle_script: GDScript = preload("res://scripts/game/arena_obstacle.gd")
+const ARENA_HALF: float = 1500.0
+const WALL_OFFSET: float = 1520.0
 
 
-func build(arena_theme: ArenaTheme, extent: float) -> void:
-	theme = arena_theme
-	arena_extent = extent
+func build(theme: ArenaTheme) -> void:
+	_clear_children()
+	_build_ground_patches(theme)
+	_build_track_paths(theme)
+	_build_obstacles(theme)
+	_build_decorations(theme)
+	_build_curbs(theme)
 
-	# Clear any existing children
+
+func _clear_children() -> void:
 	for child in get_children():
 		child.queue_free()
 
-	# Build layers back to front (z_index)
-	_build_ground_patches()
-	_build_track_paths()
-	_build_decorations()
-	_build_obstacles()
-	_build_wall_curbs()
+
+func _build_ground_patches(theme: ArenaTheme) -> void:
+	# Create dark sand patches scattered on the arena floor
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = theme.ground_color_alt
+
+	for _i in range(20):
+		var patch: MeshInstance3D = MeshInstance3D.new()
+		var box: BoxMesh = BoxMesh.new()
+		var sx: float = randf_range(80.0, 250.0)
+		var sz: float = randf_range(80.0, 250.0)
+		box.size = Vector3(sx, 0.1, sz)
+		box.material = mat
+		patch.mesh = box
+		patch.position = Vector3(
+			randf_range(-ARENA_HALF + 100, ARENA_HALF - 100),
+			0.02,
+			randf_range(-ARENA_HALF + 100, ARENA_HALF - 100)
+		)
+		patch.rotation.y = randf() * TAU
+		add_child(patch)
 
 
-## --- GROUND PATCHES ---
-## Scattered darker sand patches for visual variety
-func _build_ground_patches() -> void:
-	var patches_node: Node2D = Node2D.new()
-	patches_node.name = "GroundPatches"
-	patches_node.z_index = -10
-	add_child(patches_node)
+func _build_track_paths(theme: ArenaTheme) -> void:
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = theme.track_color
 
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = 42 # Deterministic
+	for path_data: Dictionary in theme.track_paths:
+		var start: Vector2 = path_data["start"]
+		var end: Vector2 = path_data["end"]
+		var width: float = path_data["width"]
 
-	for i in range(30):
-		var patch: Node2D = Node2D.new()
-		var px: float = rng.randf_range(-arena_extent + 100, arena_extent - 100)
-		var py: float = rng.randf_range(-arena_extent + 100, arena_extent - 100)
-		patch.position = Vector2(px, py)
-		patch.set_meta("patch_size", rng.randf_range(80.0, 250.0))
-		patch.set_meta("patch_color", theme.ground_color_alt)
-		patch.set_meta("patch_seed", rng.randi())
-		patch.set_script(_PatchDrawer)
-		patches_node.add_child(patch)
+		# Convert 2D coords to 3D (x stays x, y becomes z)
+		var from_3d: Vector3 = Vector3(start.x, 0.05, start.y)
+		var to_3d: Vector3 = Vector3(end.x, 0.05, end.y)
+		var center: Vector3 = (from_3d + to_3d) / 2.0
+		var length: float = from_3d.distance_to(to_3d)
+		var dir: Vector3 = (to_3d - from_3d).normalized()
 
+		var road: MeshInstance3D = MeshInstance3D.new()
+		var box: BoxMesh = BoxMesh.new()
+		box.size = Vector3(width, 0.08, length)
+		box.material = mat
+		road.mesh = box
+		road.position = center
 
-## --- TRACK PATHS ---
-## Dark road strips across the arena
-func _build_track_paths() -> void:
-	var tracks_node: Node2D = Node2D.new()
-	tracks_node.name = "TrackPaths"
-	tracks_node.z_index = -9
-	tracks_node.set_meta("paths", theme.track_paths)
-	tracks_node.set_meta("track_color", theme.track_color)
-	tracks_node.set_script(_TrackDrawer)
-	add_child(tracks_node)
+		# Rotate to align with direction
+		if dir.length() > 0.01:
+			road.rotation.y = atan2(dir.x, dir.z)
+
+		add_child(road)
 
 
-## --- DECORATIONS ---
-## Visual-only objects: cones, pebbles, billboards, spectators, oil stains
-func _build_decorations() -> void:
-	_decorations_container = Node2D.new()
-	_decorations_container.name = "Decorations"
-	_decorations_container.z_index = -5
-	add_child(_decorations_container)
+func _build_obstacles(theme: ArenaTheme) -> void:
+	for obs_data: Dictionary in theme.obstacles:
+		var obs_type: String = obs_data["type"]
+		var count: int = obs_data["count"]
+		var size_min: float = obs_data["size_min"]
+		var size_max: float = obs_data["size_max"]
+		var color: Color = obs_data["color"]
 
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = 123
+		for _i in range(count):
+			var pos: Vector3 = _random_arena_position()
+			# Don't place too close to center (player spawn)
+			if pos.length() < 150.0:
+				continue
 
-	for deco_cfg in theme.decorations:
-		var deco_type: String = deco_cfg["type"] as String
-		var count: int = deco_cfg["count"] as int
-		var size_min: float = deco_cfg["size_min"] as float
-		var size_max: float = deco_cfg["size_max"] as float
-		var color: Color = deco_cfg["color"] as Color
-
-		for i in range(count):
-			var pos: Vector2 = _random_arena_pos(rng, deco_type)
-			var size: float = rng.randf_range(size_min, size_max)
-			var deco: Node2D = Node2D.new()
-			deco.position = pos
-			deco.set_meta("deco_type", deco_type)
-			deco.set_meta("deco_size", size)
-			deco.set_meta("deco_color", color)
-			deco.set_meta("deco_seed", rng.randi())
-			if deco_type == "billboard":
-				deco.set_meta("billboard_text", BILLBOARD_TEXTS[i % BILLBOARD_TEXTS.size()])
-			deco.set_script(_DecorationDrawer)
-			_decorations_container.add_child(deco)
+			var size: float = randf_range(size_min, size_max)
+			var obstacle: StaticBody3D = _create_obstacle(obs_type, size, color)
+			obstacle.position = pos
+			add_child(obstacle)
 
 
-## --- OBSTACLES ---
-## Physics objects that block the player
-func _build_obstacles() -> void:
-	_obstacles_container = Node2D.new()
-	_obstacles_container.name = "Obstacles"
-	_obstacles_container.z_index = -2
-	add_child(_obstacles_container)
+func _create_obstacle(type: String, size: float, color: Color) -> StaticBody3D:
+	var body: StaticBody3D = StaticBody3D.new()
+	body.collision_layer = 32  # Layer 6: arena_walls
+	body.collision_mask = 0
 
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = 456
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = color
 
-	for obs_cfg in theme.obstacles:
-		var obs_type: String = obs_cfg["type"] as String
-		var count: int = obs_cfg["count"] as int
-		var size_min: float = obs_cfg["size_min"] as float
-		var size_max: float = obs_cfg["size_max"] as float
-		var color: Color = obs_cfg["color"] as Color
+	var mesh_instance: MeshInstance3D = MeshInstance3D.new()
+	var col_shape: CollisionShape3D = CollisionShape3D.new()
 
-		for i in range(count):
-			var pos: Vector2 = _random_arena_pos(rng, obs_type)
-			# Keep obstacles away from center (player spawn)
-			if pos.length() < 200.0:
-				pos = pos.normalized() * rng.randf_range(200.0, 400.0)
+	match type:
+		"cactus":
+			# Tall green cylinder
+			var cyl: CylinderMesh = CylinderMesh.new()
+			cyl.top_radius = size * 0.3
+			cyl.bottom_radius = size * 0.4
+			cyl.height = size * 1.5
+			cyl.material = mat
+			mesh_instance.mesh = cyl
+			mesh_instance.position.y = size * 0.75
 
-			var size: float = rng.randf_range(size_min, size_max)
-			var obstacle: StaticBody2D = StaticBody2D.new()
-			obstacle.set_script(_obstacle_script)
-			_obstacles_container.add_child(obstacle)
-			obstacle.setup(obs_type, size, color, pos)
+			var shape: CylinderShape3D = CylinderShape3D.new()
+			shape.radius = size * 0.4
+			shape.height = size * 1.5
+			col_shape.shape = shape
+			col_shape.position.y = size * 0.75
 
-			# Random rotation for barriers
-			if obs_type == "barrier" or obs_type == "tire_barrier":
-				obstacle.rotation = rng.randf_range(0, TAU)
+		"rock":
+			# Irregular-ish box
+			var box: BoxMesh = BoxMesh.new()
+			box.size = Vector3(size, size * 0.6, size * 0.8)
+			box.material = mat
+			mesh_instance.mesh = box
+			mesh_instance.position.y = size * 0.3
+			mesh_instance.rotation.y = randf() * TAU
+
+			var shape: BoxShape3D = BoxShape3D.new()
+			shape.size = Vector3(size, size * 0.6, size * 0.8)
+			col_shape.shape = shape
+			col_shape.position.y = size * 0.3
+
+		"tire_barrier":
+			# Short dark stack
+			var box: BoxMesh = BoxMesh.new()
+			box.size = Vector3(size, size * 0.8, size)
+			box.material = mat
+			mesh_instance.mesh = box
+			mesh_instance.position.y = size * 0.4
+
+			var shape: BoxShape3D = BoxShape3D.new()
+			shape.size = Vector3(size, size * 0.8, size)
+			col_shape.shape = shape
+			col_shape.position.y = size * 0.4
+
+		"barrier", _:
+			# Concrete barrier - long and low
+			var box: BoxMesh = BoxMesh.new()
+			box.size = Vector3(size * 1.5, size * 0.5, size * 0.6)
+			box.material = mat
+			mesh_instance.mesh = box
+			mesh_instance.position.y = size * 0.25
+			mesh_instance.rotation.y = randf() * TAU
+
+			var shape: BoxShape3D = BoxShape3D.new()
+			shape.size = Vector3(size * 1.5, size * 0.5, size * 0.6)
+			col_shape.shape = shape
+			col_shape.position.y = size * 0.25
+
+	body.add_child(mesh_instance)
+	body.add_child(col_shape)
+	return body
 
 
-## --- WALL CURBS ---
-## Blue/white striped curb pattern around arena edges
-func _build_wall_curbs() -> void:
-	var curbs_node: Node2D = Node2D.new()
-	curbs_node.name = "WallCurbs"
-	curbs_node.z_index = -1
-	curbs_node.set_meta("extent", arena_extent)
-	curbs_node.set_meta("wall_color_a", theme.wall_color_a)
-	curbs_node.set_meta("wall_color_b", theme.wall_color_b)
-	curbs_node.set_meta("stripe_width", theme.wall_stripe_width)
-	curbs_node.set_script(_CurbDrawer)
-	add_child(curbs_node)
+func _build_decorations(theme: ArenaTheme) -> void:
+	for dec_data: Dictionary in theme.decorations:
+		var dec_type: String = dec_data["type"]
+		var count: int = dec_data["count"]
+		var size_min: float = dec_data["size_min"]
+		var size_max: float = dec_data["size_max"]
+		var color: Color = dec_data["color"]
+
+		for _i in range(count):
+			var pos: Vector3 = _random_arena_position()
+			var size: float = randf_range(size_min, size_max)
+			var decoration: MeshInstance3D = _create_decoration(dec_type, size, color)
+			decoration.position = pos
+			add_child(decoration)
 
 
-## --- POSITION HELPERS ---
-func _random_arena_pos(rng: RandomNumberGenerator, type: String) -> Vector2:
-	var margin: float = 100.0
+func _create_decoration(type: String, size: float, color: Color) -> MeshInstance3D:
+	var mesh_instance: MeshInstance3D = MeshInstance3D.new()
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = color
 
-	# Spectators and billboards go near edges
-	if type == "spectators":
-		margin = 50.0
-		var side: int = rng.randi_range(0, 3)
-		match side:
-			0: return Vector2(rng.randf_range(-arena_extent + margin, arena_extent - margin), -arena_extent + rng.randf_range(30, 120))
-			1: return Vector2(rng.randf_range(-arena_extent + margin, arena_extent - margin), arena_extent - rng.randf_range(30, 120))
-			2: return Vector2(-arena_extent + rng.randf_range(30, 120), rng.randf_range(-arena_extent + margin, arena_extent - margin))
-			_: return Vector2(arena_extent - rng.randf_range(30, 120), rng.randf_range(-arena_extent + margin, arena_extent - margin))
+	match type:
+		"cone":
+			# Traffic cone
+			var cyl: CylinderMesh = CylinderMesh.new()
+			cyl.top_radius = size * 0.15
+			cyl.bottom_radius = size * 0.4
+			cyl.height = size
+			cyl.material = mat
+			mesh_instance.mesh = cyl
+			mesh_instance.position.y = size * 0.5
 
-	if type == "billboard":
-		margin = 80.0
-		var side: int = rng.randi_range(0, 3)
-		match side:
-			0: return Vector2(rng.randf_range(-arena_extent + margin, arena_extent - margin), -arena_extent + rng.randf_range(60, 200))
-			1: return Vector2(rng.randf_range(-arena_extent + margin, arena_extent - margin), arena_extent - rng.randf_range(60, 200))
-			2: return Vector2(-arena_extent + rng.randf_range(60, 200), rng.randf_range(-arena_extent + margin, arena_extent - margin))
-			_: return Vector2(arena_extent - rng.randf_range(60, 200), rng.randf_range(-arena_extent + margin, arena_extent - margin))
+		"pebble":
+			var box: BoxMesh = BoxMesh.new()
+			box.size = Vector3(size, size * 0.4, size * 0.8)
+			box.material = mat
+			mesh_instance.mesh = box
+			mesh_instance.position.y = size * 0.2
 
-	# Regular items spread across the arena
-	return Vector2(
-		rng.randf_range(-arena_extent + margin, arena_extent - margin),
-		rng.randf_range(-arena_extent + margin, arena_extent - margin)
+		"billboard":
+			var box: BoxMesh = BoxMesh.new()
+			box.size = Vector3(size * 1.5, size, 3.0)
+			box.material = mat
+			mesh_instance.mesh = box
+			mesh_instance.position.y = size * 0.8
+			# Place near walls
+			mesh_instance.position = _random_wall_position()
+			mesh_instance.position.y = size * 0.8
+
+		"spectators":
+			# Small cluster of colored boxes
+			var box: BoxMesh = BoxMesh.new()
+			box.size = Vector3(size, size * 0.5, size * 0.3)
+			box.material = mat
+			mesh_instance.mesh = box
+			mesh_instance.position.y = size * 0.25
+
+		"oil_stain", _:
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			var box: BoxMesh = BoxMesh.new()
+			box.size = Vector3(size, 0.05, size)
+			box.material = mat
+			mesh_instance.mesh = box
+			mesh_instance.position.y = 0.03
+
+	return mesh_instance
+
+
+func _build_curbs(theme: ArenaTheme) -> void:
+	var stripe_width: float = theme.wall_stripe_width
+	var num_stripes: int = int(ARENA_HALF * 2.0 / stripe_width)
+
+	for side in range(4):
+		for i in range(num_stripes):
+			var color: Color = theme.wall_color_a if i % 2 == 0 else theme.wall_color_b
+			var mat: StandardMaterial3D = StandardMaterial3D.new()
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.albedo_color = color
+
+			var curb: MeshInstance3D = MeshInstance3D.new()
+			var box: BoxMesh = BoxMesh.new()
+			box.size = Vector3(stripe_width, 6.0, 20.0)
+			box.material = mat
+			curb.mesh = box
+
+			var offset: float = -ARENA_HALF + i * stripe_width + stripe_width * 0.5
+
+			match side:
+				0:  # Top (-Z)
+					curb.position = Vector3(offset, 3.0, -WALL_OFFSET)
+				1:  # Bottom (+Z)
+					curb.position = Vector3(offset, 3.0, WALL_OFFSET)
+				2:  # Left (-X)
+					curb.position = Vector3(-WALL_OFFSET, 3.0, offset)
+					curb.rotation.y = PI / 2.0
+				3:  # Right (+X)
+					curb.position = Vector3(WALL_OFFSET, 3.0, offset)
+					curb.rotation.y = PI / 2.0
+
+			add_child(curb)
+
+
+func _random_arena_position() -> Vector3:
+	return Vector3(
+		randf_range(-ARENA_HALF + 80, ARENA_HALF - 80),
+		0,
+		randf_range(-ARENA_HALF + 80, ARENA_HALF - 80)
 	)
 
 
-# ========================================================================
-# Inner drawing scripts stored as class constants (GDScript inner classes
-# can't be used as set_script targets, so we use separate draw approaches)
-# ========================================================================
-
-# We use MetaData + _draw() pattern for lightweight visual nodes.
-# Each "type" of draw node below is a preloaded script.
-static var _PatchDrawer: GDScript = preload("res://scripts/game/draw_patch.gd")
-static var _TrackDrawer: GDScript = preload("res://scripts/game/draw_tracks.gd")
-static var _DecorationDrawer: GDScript = preload("res://scripts/game/draw_decoration.gd")
-static var _CurbDrawer: GDScript = preload("res://scripts/game/draw_curbs.gd")
+func _random_wall_position() -> Vector3:
+	var side: int = randi() % 4
+	match side:
+		0:
+			return Vector3(randf_range(-ARENA_HALF, ARENA_HALF), 0, -ARENA_HALF + 30)
+		1:
+			return Vector3(randf_range(-ARENA_HALF, ARENA_HALF), 0, ARENA_HALF - 30)
+		2:
+			return Vector3(-ARENA_HALF + 30, 0, randf_range(-ARENA_HALF, ARENA_HALF))
+		_:
+			return Vector3(ARENA_HALF - 30, 0, randf_range(-ARENA_HALF, ARENA_HALF))

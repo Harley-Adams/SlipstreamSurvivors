@@ -61,7 +61,7 @@ func play_overlap(sfx_name: String, volume_db: float = 0.0) -> void:
 
 # --- Signal handlers ---
 
-func _on_enemy_killed(_pos: Vector2, _xp: int) -> void:
+func _on_enemy_killed(_pos: Vector3, _xp: int) -> void:
 	play_overlap("enemy_death", -8.0)
 
 

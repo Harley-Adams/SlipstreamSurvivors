@@ -1,28 +1,33 @@
-[gd_scene load_steps=3 format=3 uid="uid://enemy_tank001"]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/enemy_base.gd" id="1"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_tank"]
-radius = 22.0
+[sub_resource type="StandardMaterial3D" id="mat_enemy"]
+shading_mode = 0
+albedo_color = Color(0.6, 0.1, 0.1, 1)
 
-[node name="Tank" type="CharacterBody2D"]
+[sub_resource type="BoxMesh" id="mesh_enemy"]
+size = Vector3(36, 24, 36)
+material = SubResource("mat_enemy")
+
+[sub_resource type="BoxShape3D" id="shape_enemy"]
+size = Vector3(36, 24, 36)
+
+[node name="TankEnemy" type="CharacterBody3D" groups=["enemies"]]
 collision_layer = 2
-collision_mask = 6
+collision_mask = 5
 script = ExtResource("1")
 enemy_type = 2
-move_speed = 40.0
+move_speed = 50.0
 max_hp = 80.0
-contact_damage = 25.0
-xp_value = 10
-enemy_color = Color(0.5, 0.2, 0.6, 1)
+contact_damage = 20.0
+xp_value = 8
+enemy_color = Color(0.6, 0.1, 0.1, 1)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-shape = SubResource("CircleShape2D_tank")
+[node name="EnemyMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, 0)
+mesh = SubResource("mesh_enemy")
 
-[node name="Sprite" type="Polygon2D" parent="."]
-color = Color(0.5, 0.2, 0.6, 1)
-polygon = PackedVector2Array(-20, -20, 20, -20, 20, 20, -20, 20)
-
-[node name="InnerSprite" type="Polygon2D" parent="."]
-color = Color(0.35, 0.1, 0.45, 1)
-polygon = PackedVector2Array(-12, -12, 12, -12, 12, 12, -12, 12)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, 0)
+shape = SubResource("shape_enemy")

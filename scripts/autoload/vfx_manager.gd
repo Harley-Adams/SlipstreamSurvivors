@@ -1,35 +1,48 @@
 extends Node
 
-## VFXManager - Autoload for spawning visual effects (particles, numbers, etc.)
+## VFXManager - Autoload for spawning 3D visual effects (damage numbers, death particles, etc.).
 
+var _effects_container: Node = null
 var _death_effect_script: GDScript = preload("res://scripts/effects/death_effect.gd")
 var _damage_number_script: GDScript = preload("res://scripts/effects/damage_number.gd")
 var _xp_pop_script: GDScript = preload("res://scripts/effects/xp_pop.gd")
 
 
-func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
+func _get_effects_container() -> Node:
+	if _effects_container and is_instance_valid(_effects_container):
+		return _effects_container
+	_effects_container = get_tree().get_first_node_in_group("projectiles_container")
+	return _effects_container
 
 
-func spawn_death_effect(pos: Vector2, color: Color, size: float = 1.0) -> void:
-	var effect: Node2D = Node2D.new()
+func spawn_death_effect(pos: Vector3, color: Color, size_mult: float = 1.0) -> void:
+	var container: Node = _get_effects_container()
+	if not container:
+		return
+	var effect: Node3D = Node3D.new()
 	effect.set_script(_death_effect_script)
-	_get_effects_container().add_child(effect)
-	effect.setup(pos, color, size)
+	container.add_child(effect)
+	effect.setup(pos, color, size_mult)
 
 
-func spawn_damage_number(value: float, pos: Vector2, color: Color = Color.WHITE, big: bool = false) -> void:
-	var num: Node2D = Node2D.new()
-	num.set_script(_damage_number_script)
-	_get_effects_container().add_child(num)
-	num.setup(value, pos, color, big)
+func spawn_damage_number(amount: float, pos: Vector3, color: Color, is_player: bool = false) -> void:
+	var container: Node = _get_effects_container()
+	if not container:
+		return
+	var label: Label3D = Label3D.new()
+	label.set_script(_damage_number_script)
+	container.add_child(label)
+	label.setup(amount, pos, color, is_player)
 
 
-func spawn_xp_pop(amount: int, pos: Vector2) -> void:
-	var pop: Node2D = Node2D.new()
-	pop.set_script(_xp_pop_script)
-	_get_effects_container().add_child(pop)
-	pop.setup(amount, pos)
+func spawn_xp_pop(amount: int, pos: Vector3) -> void:
+	var container: Node = _get_effects_container()
+	if not container:
+		return
+	var label: Label3D = Label3D.new()
+	label.set_script(_xp_pop_script)
+	container.add_child(label)
+	label.setup(amount, pos)
 
 
 func screen_shake(amount: float = 0.3) -> void:
@@ -37,12 +50,3 @@ func screen_shake(amount: float = 0.3) -> void:
 	for cam in cameras:
 		if cam.has_method("shake"):
 			cam.shake(amount)
-
-
-func _get_effects_container() -> Node:
-	# Try to use the projectiles container (exists in game scene, not paused)
-	var container: Node = get_tree().get_first_node_in_group("projectiles_container")
-	if container:
-		return container
-	# Fallback to current scene
-	return get_tree().current_scene

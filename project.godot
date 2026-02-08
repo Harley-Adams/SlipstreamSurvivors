@@ -73,7 +73,14 @@ activate_ability={
 2d_physics/layer_4="enemy_projectiles"
 2d_physics/layer_5="pickups"
 2d_physics/layer_6="arena_walls"
+3d_physics/layer_1="player_vehicle"
+3d_physics/layer_2="enemies"
+3d_physics/layer_3="player_projectiles"
+3d_physics/layer_4="enemy_projectiles"
+3d_physics/layer_5="pickups"
+3d_physics/layer_6="arena_walls"
 
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.55, 0.75, 0.95, 1)

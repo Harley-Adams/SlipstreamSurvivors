@@ -1,68 +1,72 @@
-extends Area2D
+extends Area3D
 
-## XP Gem - Collectible that gives XP when the player drives over it.
+## XPGem - Collectible experience gem in 3D. Pulled toward player by magnet.
 
 @export var xp_value: int = 3
-@export var magnet_speed: float = 400.0
-@export var base_float_speed: float = 30.0
-@export var gem_color: Color = Color(0.2, 0.8, 1.0, 1)
+@export var gem_color: Color = Color(0.3, 1.0, 0.4, 1)
 
-var _being_magnetized: bool = false
-var _target: Node2D = null
+var _magnet_target: Node3D = null
+var _magnet_speed: float = 0.0
+var _bob_time: float = 0.0
+var _collected: bool = false
 
-# Visual bobbing
-var _bob_offset: float = 0.0
+@onready var gem_mesh: MeshInstance3D = $GemMesh
 
 
 func _ready() -> void:
-	add_to_group("pickups")
-	_bob_offset = randf() * TAU # Random start phase for bobbing
+	_bob_time = randf() * TAU
+	body_entered.connect(_on_body_entered)
 
 	# Apply gem color
-	var sprite_node: Polygon2D = get_node_or_null("Sprite") as Polygon2D
-	if sprite_node:
-		sprite_node.color = gem_color
+	if gem_mesh:
+		var mat: StandardMaterial3D = gem_mesh.get_active_material(0) as StandardMaterial3D
+		if mat:
+			mat = mat.duplicate() as StandardMaterial3D
+			mat.albedo_color = gem_color
+			mat.emission_enabled = true
+			mat.emission = gem_color
+			mat.emission_energy_multiplier = 0.5
+			gem_mesh.set_surface_override_material(0, mat)
 
-	# Scale gem size based on value
-	if xp_value >= 8:
-		scale = Vector2(1.5, 1.5)
-	elif xp_value >= 4:
-		scale = Vector2(1.2, 1.2)
 
+func _physics_process(delta: float) -> void:
+	# Bobbing animation
+	_bob_time += delta * 3.0
+	position.y = 5.0 + sin(_bob_time) * 3.0
 
-func _process(delta: float) -> void:
-	# Bob up and down slightly
-	_bob_offset += delta * 3.0
-	var child_sprite = get_node_or_null("Sprite")
-	if child_sprite:
-		child_sprite.position.y = sin(_bob_offset) * 3.0
+	# Spin
+	rotation.y += delta * 2.0
 
-	# If being pulled toward player
-	if _being_magnetized and _target and is_instance_valid(_target):
-		var direction: Vector2 = (_target.global_position - global_position).normalized()
-		var dist: float = global_position.distance_to(_target.global_position)
-		# Speed up as we get closer
-		var pull_speed: float = magnet_speed * (1.0 + (100.0 / max(dist, 1.0)))
-		global_position += direction * pull_speed * delta
-
-		if dist < 20.0:
+	# Magnet pull
+	if _magnet_target and is_instance_valid(_magnet_target):
+		_magnet_speed += 800.0 * delta
+		var dir: Vector3 = (_magnet_target.global_position - global_position)
+		dir.y = 0
+		if dir.length() > 2.0:
+			position += dir.normalized() * _magnet_speed * delta
+		else:
 			_collect()
 
 
-func start_magnet(target: Node2D) -> void:
-	_being_magnetized = true
-	_target = target
+func start_magnet(target: Node3D) -> void:
+	if _collected:
+		return
+	_magnet_target = target
+	_magnet_speed = 100.0
+
+
+func _on_body_entered(body: Node) -> void:
+	if body.is_in_group("player_vehicle"):
+		_collect()
 
 
 func _collect() -> void:
-	var xp_multiplier: float = 1.0 + UpgradeManager.get_stat_bonus("xp_multiplier")
+	if _collected:
+		return
+	_collected = true
 	var bonus_xp: int = int(UpgradeManager.get_stat_bonus("gem_bonus_xp"))
-	var effective_xp: int = int(ceil((xp_value + bonus_xp) * xp_multiplier))
-	VFXManager.spawn_xp_pop(effective_xp, global_position)
-	GameManager.add_xp(effective_xp)
+	var total: int = xp_value + bonus_xp
+	GameManager.add_xp(total)
+	VFXManager.spawn_xp_pop(total, global_position + Vector3(0, 10, 0))
+	SFXManager.play("xp_pickup", -12.0)
 	queue_free()
-
-
-func _on_body_entered(body: Node2D) -> void:
-	if body.is_in_group("player_vehicle"):
-		_collect()

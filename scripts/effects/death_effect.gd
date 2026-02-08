@@ -1,50 +1,51 @@
-extends Node2D
+extends Node3D
 
-## DeathEffect - Burst of colored particles when an enemy dies.
-## Instantiate at enemy position, auto-frees after animation.
+## DeathEffect - Spawns small 3D cubes that fly outward and fade.
 
-var color: Color = Color(1, 0.3, 0.3)
-var particle_count: int = 8
-var _particles: Array[Dictionary] = []
+var _particles: Array[MeshInstance3D] = []
+var _velocities: Array[Vector3] = []
 var _lifetime: float = 0.4
-var _age: float = 0.0
 
 
-func setup(pos: Vector2, col: Color, size: float = 1.0) -> void:
+func setup(pos: Vector3, color: Color, size_mult: float = 1.0) -> void:
 	global_position = pos
-	color = col
-	particle_count = int(8 * size)
+	var count: int = int(6 * size_mult)
+	var particle_size: float = 4.0 * size_mult
 
-	for i in range(particle_count):
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = color
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+	var mesh: BoxMesh = BoxMesh.new()
+	mesh.size = Vector3(particle_size, particle_size, particle_size)
+	mesh.material = mat
+
+	for _i in range(count):
+		var p: MeshInstance3D = MeshInstance3D.new()
+		p.mesh = mesh
+		add_child(p)
+		_particles.append(p)
+
 		var angle: float = randf() * TAU
-		var spd: float = randf_range(80.0, 200.0) * size
-		var sz: float = randf_range(2.0, 5.0) * size
-		_particles.append({
-			"pos": Vector2.ZERO,
-			"vel": Vector2(cos(angle), sin(angle)) * spd,
-			"size": sz,
-			"alpha": 1.0,
-		})
+		var speed: float = randf_range(80.0, 200.0) * size_mult
+		var up_speed: float = randf_range(40.0, 120.0)
+		_velocities.append(Vector3(cos(angle) * speed, up_speed, sin(angle) * speed))
 
 
 func _process(delta: float) -> void:
-	_age += delta
-	if _age >= _lifetime:
+	_lifetime -= delta
+	if _lifetime <= 0:
 		queue_free()
 		return
 
-	var progress: float = _age / _lifetime
-	for p in _particles:
-		p["pos"] += p["vel"] * delta
-		p["vel"] *= 0.92 # Drag
-		p["alpha"] = 1.0 - progress
-		p["size"] = p["size"] * (1.0 - progress * 0.5)
+	var alpha: float = _lifetime / 0.4
+	for i in range(_particles.size()):
+		var p: MeshInstance3D = _particles[i]
+		_velocities[i].y -= 300.0 * delta  # Gravity
+		p.position += _velocities[i] * delta
+		p.scale = Vector3.ONE * alpha
 
-	queue_redraw()
-
-
-func _draw() -> void:
-	for p in _particles:
-		var c: Color = color
-		c.a = p["alpha"]
-		draw_rect(Rect2(p["pos"] - Vector2(p["size"], p["size"]) * 0.5, Vector2(p["size"], p["size"])), c)
+		var mat: StandardMaterial3D = p.mesh.material as StandardMaterial3D
+		if mat:
+			mat.albedo_color.a = alpha
